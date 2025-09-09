@@ -415,6 +415,34 @@ export const checkOnsearchIncremental = (data: any, msgIdSet: any, schemaValidat
       logger.info(`Validating uniqueness for provider id in bpp/providers[${i}]...`)
       const prvdr = bppPrvdrs[i]
 
+      try {
+        logger.info(`Validating media array in bpp/providers[${i}].descriptor`)
+        const descriptor = prvdr.descriptor
+        if (descriptor && Array.isArray(descriptor.media)) {
+          descriptor.media.forEach((mediaObj: any, mediaIdx: number) => {
+            if (!mediaObj.mimetype || typeof mediaObj.mimetype !== 'string') {
+              const key = `bpp/providers[${i}]/descriptor/media[${mediaIdx}]/mimetype`
+              errorObj[key] = `mimetype is required and must be a string in media[${mediaIdx}]`
+            }
+            if (!mediaObj.url || typeof mediaObj.url !== 'string') {
+              const key = `bpp/providers[${i}]/descriptor/media[${mediaIdx}]/url`
+              errorObj[key] = `url is required and must be a string in media[${mediaIdx}]`
+            }
+            const allowedMimeTypes = ['video/mp4', 'video/webm', 'video/mpeg']
+            if (!allowedMimeTypes.includes(mediaObj.mimetype)) {
+              const key = `bpp/providers[${i}]/descriptor/media[${mediaIdx}]/mimetype`
+              errorObj[key] = `mimetype must be one of ${allowedMimeTypes.join(', ')}`
+            }
+            if (!/^https?:\/\/.+/.test(mediaObj.url)) {
+              const key = `bpp/providers[${i}]/descriptor/media[${mediaIdx}]/url`
+              errorObj[key] = `url must be a valid http(s) URL in media[${mediaIdx}]`
+            }
+          })
+        }
+      } catch (error: any) {
+        logger.error(`Error while validating media array in bpp/providers[${i}].descriptor: ${error.stack}`)
+      }
+
       if (onSearchPrvdrIDS && !onSearchPrvdrIDS.includes(prvdr.id)) {
         const key = `prvdr${i}id`
         errorObj[key] =
@@ -531,6 +559,33 @@ export const checkOnsearchIncremental = (data: any, msgIdSet: any, schemaValidat
             while (j < iLen) {
               logger.info(`Validating uniqueness for item id in bpp/providers[${i}].items[${j}]...`)
               const item = items[j]
+              try {
+                logger.info(`Validating media array in bpp/providers[${i}].items[${j}].descriptor`)
+                const descriptor = item.descriptor
+                if (descriptor && Array.isArray(descriptor.media)) {
+                  descriptor.media.forEach((mediaObj: any, mediaIdx: number) => {
+                    if (!mediaObj.mimetype || typeof mediaObj.mimetype !== 'string') {
+                      const key = `bpp/providers[${i}]/items[${j}]/descriptor/media[${mediaIdx}]/mimetype`
+                      errorObj[key] = `mimetype is required and must be a string in media[${mediaIdx}]`
+                    }
+                    if (!mediaObj.url || typeof mediaObj.url !== 'string') {
+                      const key = `bpp/providers[${i}]/items[${j}]/descriptor/media[${mediaIdx}]/url`
+                      errorObj[key] = `url is required and must be a string in media[${mediaIdx}]`
+                    }
+                    const allowedMimeTypes = ['video/mp4', 'video/webm', 'video/mpeg']
+                    if (!allowedMimeTypes.includes(mediaObj.mimetype)) {
+                      const key = `bpp/providers[${i}]/items[${j}]/descriptor/media[${mediaIdx}]/mimetype`
+                      errorObj[key] = `mimetype must be one of ${allowedMimeTypes.join(', ')}`
+                    }
+                    if (!/^https?:\/\/.+/.test(mediaObj.url)) {
+                      const key = `bpp/providers[${i}]/items[${j}]/descriptor/media[${mediaIdx}]/url`
+                      errorObj[key] = `url must be a valid http(s) URL in media[${mediaIdx}]`
+                    }
+                  })
+                }
+              } catch (error: any) {
+                logger.error(`Error while validating media array in bpp/providers[${i}].items[${j}].descriptor: ${error.stack}`)
+              }
 
               if (itemsFullRefresh.includes(item?.id)) {
                 const itemFullRefresh = prvdrFullRefresh.items.find((obj: any) => obj.id === item.id)
